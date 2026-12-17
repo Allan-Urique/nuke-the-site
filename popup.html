@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nuke the Site</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <img src="icons/icon48.png" alt="" class="brand-icon">
+        <div><h1>Nuke the Site</h1><p>Burn site data to the ground</p></div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">☾</button>
+    </header>
+
+    <section class="current card">
+      <div class="eyebrow">CURRENT WEBSITE</div>
+      <div class="current-row">
+        <div class="avatar" id="currentAvatar">?</div>
+        <div class="site-info"><strong id="currentSite">Checking tab…</strong><span id="currentMeta"> </span></div>
+        <span class="live-dot" title="Current tab"></span>
+      </div>
+      <div class="actions">
+        <button class="action-btn cookies" id="currentCookies" disabled>Cookies</button>
+        <button class="action-btn cache" id="currentCache" disabled>Cache</button>
+        <button class="action-btn all" id="currentAll" disabled>🔥 Nuke all</button>
+      </div>
+    </section>
+
+    <section class="sites-section">
+      <div class="section-heading">
+        <div><div class="eyebrow">YOUR BROWSER</div><h2>Websites</h2></div>
+        <div class="heading-right">
+          <button class="delete-all" id="deleteAll" title="Delete data for every website">☢ Nuke everything</button>
+          <span class="count" id="siteCount">0</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find a website…"></label>
+        <select id="sort" aria-label="Sort websites">
+          <option value="recent">Recent</option>
+          <option value="size">Size</option>
+          <option value="alpha">A–Z</option>
+        </select>
+      </div>
+      <div class="filters" role="group" aria-label="Website filters">
+        <button class="filter active" data-filter="all">All sites</button>
+        <button class="filter" data-filter="recent">Recently visited</button>
+        <button class="filter" data-filter="cookies">With cookies</button>
+      </div>
+      <div id="siteList" class="site-list"><div class="empty">Loading websites…</div></div>
+      <button class="load-more" id="loadMore" hidden>Show more websites</button>
+    </section>
+
+    <section class="manual card">
+      <div class="eyebrow">CLEAN A SPECIFIC WEBSITE</div>
+      <div class="manual-row">
+        <input id="manualSite" type="text" placeholder="Clean another website, e.g. example.com">
+        <button id="addSite" aria-label="Add website">＋</button>
+      </div>
+    </section>
+
+    <footer><span class="shield">🔥</span> Cleaning a site automatically refreshes its open tab.</footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="confirmLayer" class="confirm-layer" hidden>
+      <div class="confirm-card">
+        <div class="confirm-symbol">☢</div>
+        <h3 id="confirmTitle">Clean website?</h3>
+        <p id="confirmText"></p>
+        <div class="confirm-actions">
+          <button class="cancel" id="cancelClean">Cancel</button>
+          <button class="confirm" id="confirmClean">Nuke it</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
