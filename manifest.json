@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Nuke the Site",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Clean cookies, cache, and site storage for individual websites.",
   "permissions": [
     "cookies",

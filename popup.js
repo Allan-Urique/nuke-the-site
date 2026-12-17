@@ -136,9 +136,9 @@ function askDeleteEverything() {
 async function performDeleteEverything() {
   try {
     await chrome.browsingData.remove({ since: 0 }, {
-      appcache: true, cache: true, cacheStorage: true, cookies: true,
+      cache: true, cacheStorage: true, cookies: true,
       fileSystems: true, indexedDB: true, localStorage: true,
-      serviceWorkers: true, webSQL: true
+      serviceWorkers: true
     });
     const tabs = await chrome.tabs.query({});
     await Promise.allSettled(tabs.filter(t => normalizeSite(t.url)).map(t => chrome.tabs.reload(t.id)));
@@ -199,9 +199,9 @@ async function performClean(site, type, accessPromise) {
       await chrome.browsingData.remove({ origins: [site.origin] }, { cache: true, cacheStorage: true });
     } else if (type === "all") {
       await chrome.browsingData.remove({ origins: [site.origin] }, {
-        appcache: true, cache: true, cacheStorage: true, cookies: false,
+        cache: true, cacheStorage: true, cookies: false,
         fileSystems: true, indexedDB: true, localStorage: true,
-        serviceWorkers: true, webSQL: true
+        serviceWorkers: true
       });
     }
     const reloaded = await reloadMatchingTabs(host);
