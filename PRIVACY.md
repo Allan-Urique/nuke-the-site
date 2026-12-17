@@ -28,7 +28,7 @@ The extension saves only its own settings (for example, your light or dark theme
 
 ## Permissions
 
-The extension asks for the `cookies`, `browsingData`, `history`, `tabs`, and `storage` permissions, plus access to websites, solely so it can find and clean the data for the sites you select.
+The extension asks for the `cookies`, `browsingData`, `history`, `tabs`, and `storage` permissions so it can find and clean the data for the sites you select. It does not have access to any website by default. When you clean cookies for a site, Chrome asks you to allow access to that one site. You can also choose to allow all sites so the extension can show cookie counts in its list. You can remove this access at any time from the extension's settings in Chrome.
 
 ## Changes to this policy
 

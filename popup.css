@@ -68,3 +68,5 @@ header{margin-bottom:10px}
 .site-row .avatar{width:30px;height:30px;flex-basis:30px}
 .site-info{gap:1px}.site-info strong,.site-info span{line-height:1.2}
 .filters{margin:6px 0 2px}
+
+.grant-all{display:block;width:100%;margin:0 0 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;flex:none}.grant-all[hidden]{display:none}

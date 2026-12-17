@@ -1,4 +1,5 @@
 const $ = id => document.getElementById(id);
+let hasAllSites = false;
 let sites = [], currentTab = null, currentSite = null, activeFilter = "all", visibleCount = 50, pendingAction = null;
 const MAX_HISTORY_DAYS = 90;
 
@@ -39,8 +40,22 @@ $("themeToggle").addEventListener("click", async () => {
   applyTheme(next); await chrome.storage.local.set({ theme: next });
 });
 
+const ALL_SITES = { origins: ["http://*/*", "https://*/*"] };
+function baseHost(host) { return host.replace(/^www\./, ""); }
+function siteOrigins(host) { const b = baseHost(host); return [`*://${b}/*`, `*://*.${b}/*`]; }
+async function refreshAllSitesPermission() {
+  hasAllSites = await chrome.permissions.contains(ALL_SITES);
+  $("grantAll").hidden = hasAllSites;
+}
+// Must be called directly from a click handler, before any await, so Chrome shows the prompt.
+function requestSiteAccess(host) {
+  if (hasAllSites) return Promise.resolve(true);
+  return chrome.permissions.request({ origins: siteOrigins(host) }).catch(() => false);
+}
+// Without host access, cookies.getAll only returns cookies for sites the user has allowed.
 async function getCookies() { return chrome.cookies.getAll({}); }
 async function loadSites() {
+  await refreshAllSitesPermission();
   const [cookies, historyItems] = await Promise.all([
     getCookies(),
     chrome.history.search({ text: "", startTime: Date.now() - MAX_HISTORY_DAYS * 86400000, maxResults: 1000 })
@@ -98,7 +113,7 @@ function renderSites() {
     const bits = [];
     if (site.lastVisit) bits.push(new Date(site.lastVisit).toLocaleDateString());
     if (site.cookieCount) bits.push(`${site.cookieCount} cookies · ${formatBytes(site.cookieBytes)}`);
-    else bits.push("No cookies found");
+    else if (hasAllSites) bits.push("No cookies found");
     meta.textContent = bits.join(" · ");
     info.append(name, meta);
     const actions = document.createElement("div"); actions.className = "row-actions";
@@ -151,7 +166,8 @@ $("confirmLayer").addEventListener("click", e => { if (e.target === $("confirmLa
 
 async function removeSiteCookies(host) {
   const all = await getCookies();
-  const matching = all.filter(c => matchesHost(cleanHost(c.domain), host));
+  const target = baseHost(host);
+  const matching = all.filter(c => matchesHost(cleanHost(c.domain), target));
   const results = await Promise.allSettled(matching.map(c => {
     const cookieHost = cleanHost(c.domain);
     const url = `${c.secure ? "https" : "http"}://${cookieHost}${c.path || "/"}`;
@@ -169,11 +185,16 @@ async function reloadMatchingTabs(host) {
   await Promise.allSettled(matches.map(tab => chrome.tabs.reload(tab.id)));
   return matches.length;
 }
-async function performClean(site, type) {
+async function performClean(site, type, accessPromise) {
   const host = site.host.toLowerCase();
   try {
-    let cookieResult = { count: 0, failed: 0 };
-    if (type === "cookies" || type === "all") cookieResult = await removeSiteCookies(host);
+    let cookieResult = { count: 0, failed: 0 }, cookiesSkipped = false;
+    if (type === "cookies" || type === "all") {
+      const allowed = await accessPromise;
+      if (allowed) cookieResult = await removeSiteCookies(host);
+      else if (type === "cookies") return toast(`Cookies for ${host} were not touched because access wasn't allowed`);
+      else cookiesSkipped = true;
+    }
     if (type === "cache") {
       await chrome.browsingData.remove({ origins: [site.origin] }, { cache: true, cacheStorage: true });
     } else if (type === "all") {
@@ -187,6 +208,7 @@ async function performClean(site, type) {
     await loadSites();
     const label = type === "all" ? "site data" : type;
     toast(`💥 Nuked ${label} for ${host}${cookieResult.count ? ` · ${cookieResult.count} cookies` : ""}${reloaded ? " · tab refreshed" : ""}`);
+    if (cookiesSkipped) toast(`Cleaned site data for ${host}, but cookies were kept because access wasn't allowed`);
     if (cookieResult.failed) toast(`Some cookies could not be removed (${cookieResult.failed})`);
   } catch (error) {
     toast(`Couldn't finish cleaning: ${error.message}`);
@@ -196,8 +218,15 @@ $("confirmClean").addEventListener("click", async () => {
   const action = pendingAction;
   $("confirmLayer").hidden = true; pendingAction = null;
   if (!action) return;
-  if (action.type === "everything") await performDeleteEverything();
-  else await performClean(action.site, action.type);
+  if (action.type === "everything") return performDeleteEverything();
+  // Ask for this site's access right away, while the click still counts as a user gesture.
+  const access = action.type === "cache" ? null : requestSiteAccess(action.site.host);
+  await performClean(action.site, action.type, access);
+});
+$("grantAll").addEventListener("click", async () => {
+  const granted = await chrome.permissions.request(ALL_SITES).catch(() => false);
+  if (granted) { await loadSites(); toast("🍪 Cookie counts are now shown for every site"); }
+  else toast("No problem. You'll be asked per site when you clean cookies.");
 });
 
 async function setupCurrent() {
