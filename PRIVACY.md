@@ -36,4 +36,4 @@ If this policy changes, the updated version will be posted on this page with a n
 
 ## Contact
 
-If you have questions about this policy, please open an issue at https://github.com/Allan-Urique/southradsCookieCleaner/issues.
+If you have questions about this policy, please open an issue at https://github.com/Allan-Urique/nuke-the-site/issues.
